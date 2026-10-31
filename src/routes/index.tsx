@@ -1,24 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Toaster } from "@/components/ui/sonner";
+import { Landing } from "@/components/landing/Landing";
+import { Studio } from "@/components/studio/Studio";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Magic Atelier — Your Imagination, Tailored" },
+      { name: "description", content: "Design dresses on a 3D tailor's dress form: fabrics, prints, silhouettes, and printable pattern drafts." },
+      { property: "og:title", content: "Magic Atelier — 3D Fashion Design Studio" },
+      { property: "og:description", content: "A playful interactive 3D atelier for designing clothing. No design experience needed." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [stage, setStage] = useState<"landing" | "studio">(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).has("studio") ? "studio" : "landing");
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      {stage === "landing" ? <Landing onEnter={() => setStage("studio")} /> : <Studio />}
+      <Toaster position="top-center" />
+    </>
   );
 }
